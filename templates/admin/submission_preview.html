@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Submission Preview{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Submission Preview</h1>
+    <p>
+        Faculty: <strong>{{ assignment.faculty_name }}</strong> | Task: <strong>{{ assignment.task_title }}</strong>
+    </p>
+    <p>
+        Submitted at: <strong>{{ submission.submitted_at|fmt_datetime }}</strong> | Version: <strong>v{{ submission.version }}</strong>
+    </p>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>File Content</h2>
+    </div>
+
+    {% if preview.type == 'docx' %}
+        <div class="doc-preview">
+            {% for line in preview.lines %}
+                <p>{{ line }}</p>
+            {% endfor %}
+        </div>
+    {% elif preview.type == 'xlsx' %}
+        <p><strong>Sheet:</strong> {{ preview.sheet_name }}</p>
+        <div class="table-wrap">
+            <table>
+                <tbody>
+                    {% for row in preview.rows %}
+                        <tr>
+                            {% for cell in row %}
+                                <td>{{ cell }}</td>
+                            {% endfor %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">{{ preview.message }}</p>
+    {% endif %}
+
+    <div class="inline-actions mt-12">
+        <a class="btn btn-primary" href="{{ url_for('admin.download_submission', assignment_id=assignment._id) }}">Download Latest File</a>
+        <a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">Back to Dashboard</a>
+    </div>
+</section>
+{% endblock %}

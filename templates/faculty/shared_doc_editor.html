@@ -1,0 +1,185 @@
+{% extends 'base.html' %}
+
+{% block title %}Live Spreadsheet: {{ doc.title }}{% endblock %}
+
+{% block content %}
+<section class="editor-header">
+    <div class="editor-title">
+        <a class="btn btn-outline btn-small" href="{{ url_for('faculty.dashboard') }}">← Back to Dashboard</a>
+        <h1>{{ doc.title }}</h1>
+        <span class="status status-submitted">LIVE COLLABORATION</span>
+    </div>
+    <div class="editor-actions">
+        <span id="save-status" class="muted">All changes saved</span>
+        <button id="add-row-btn" class="btn btn-secondary btn-small">+ Add New Row</button>
+    </div>
+</section>
+
+<div class="editor-main">
+    <div class="tabs">
+        {% for sheet in doc.sheets %}
+            <button class="sheet-tab {% if loop.first %}active{% endif %}" data-sheet="{{ loop.index0 }}">
+                {{ sheet.name }}
+            </button>
+        {% endfor %}
+    </div>
+
+    <div class="spreadsheet-container">
+        {% for sheet in doc.sheets %}
+            {% set sheet_idx = loop.index0 %}
+            <div class="sheet-table-wrap {% if not loop.first %}hidden{% endif %}" id="sheet-{{ sheet_idx }}">
+                <table class="spreadsheet-table">
+                    <thead>
+                        <tr>
+                            <th class="row-num-col">#</th>
+                            {% for header in sheet.headers %}
+                                <th>{{ header }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-{{ sheet_idx }}">
+                        {% for row in sheet.rows %}
+                            {% if row is mapping %}
+                                <tr data-row-idx="{{ row.row_index }}">
+                                    <td class="row-num">{{ row.row_index + 1 }}</td>
+                                    {% for cell in row.cells %}
+                                        <td>
+                                            <div class="cell-editor"
+                                                 contenteditable="true"
+                                                 data-sheet-idx="{{ sheet_idx }}"
+                                                 data-row-idx="{{ row.row_index }}"
+                                                 data-col-idx="{{ loop.index0 }}">
+                                                {{ cell }}
+                                            </div>
+                                        </td>
+                                    {% endfor %}
+                                </tr>
+                            {% else %}
+                                <!-- Skip invalid row data -->
+                            {% endif %}
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+const DOC_ID = "{{ doc._id }}";
+const SAVE_URL = "{{ url_for('api.save_cell', doc_id=doc._id) }}";
+const ADD_ROW_URL = "{{ url_for('api.api_add_row', doc_id=doc._id) }}";
+const POLL_URL = "{{ url_for('api.get_doc_data', doc_id=doc._id) }}";
+</script>
+
+<style>
+.editor-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+.editor-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.editor-title h1 {
+    margin: 0;
+    font-size: 1.4rem;
+}
+.editor-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+.editor-main {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.tabs {
+    background: #f9fafb;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+}
+.sheet-tab {
+    border: none;
+    background: none;
+    padding: 10px 20px;
+    font-weight: 600;
+    cursor: pointer;
+    border-right: 1px solid var(--border);
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+.sheet-tab.active {
+    background: #fff;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary);
+}
+.spreadsheet-container {
+    padding: 0;
+    max-height: 70vh;
+    overflow: auto;
+}
+.spreadsheet-table {
+    border-collapse: collapse;
+    width: 100%;
+    table-layout: fixed; /* Fixed for spreadsheet feel */
+}
+.spreadsheet-table th {
+    position: sticky;
+    top: 0;
+    background: #f3f4f6;
+    z-index: 10;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px;
+    min-width: 120px;
+}
+.spreadsheet-table td {
+    border: 1px solid var(--border);
+    padding: 0;
+}
+.row-num-col, .row-num {
+    background: #f1f3f5;
+    color: var(--muted);
+    text-align: center;
+    font-weight: 700;
+    width: 50px;
+    min-width: 50px !important;
+    font-size: 0.75rem;
+    border: 1px solid var(--border);
+}
+.cell-editor {
+    min-height: 30px;
+    padding: 8px 12px;
+    outline: none;
+    font-size: 0.9rem;
+    transition: background 0.1s;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+}
+.cell-editor:focus {
+    background: #fffdef;
+    box-shadow: inset 0 0 0 2px var(--primary);
+}
+.hidden {
+    display: none;
+}
+#save-status {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.status-saving { color: #f59e0b; }
+.status-saved { color: #10b981; }
+.status-error { color: #ef4444; }
+</style>
+{% endblock %}

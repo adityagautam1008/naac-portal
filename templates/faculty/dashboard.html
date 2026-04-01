@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Faculty Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Faculty Dashboard</h1>
+    <p>View your collaborative spreadsheets and traditional assignments below.</p>
+</section>
+
+{% if shared_docs %}
+    <section class="mb-24">
+        <div class="card-head">
+            <h2>Shared Collaborative Documents</h2>
+            <span class="status status-submitted">LIVE EDITING ENABLED</span>
+        </div>
+        <div class="assignment-grid">
+            {% for doc in shared_docs %}
+                <article class="card assignment-card live-doc-card">
+                    <div class="live-badge">Live Collaborative Spreadsheet</div>
+                    <h3>{{ doc.title }}</h3>
+                    <p class="muted"><strong>Last Update:</strong> {{ doc.updated_at|fmt_datetime }}</p>
+                    <p class="muted"><strong>Modified By:</strong> {{ doc.last_edited_by_name or 'Initial' }}</p>
+                    
+                    <div class="inline-actions mt-12">
+                        <a class="btn btn-primary btn-small" href="{{ url_for('faculty.view_shared_doc', doc_id=doc._id) }}">Open & Edit Live</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
+
+<section class="card-head">
+    <h2>Assigned Templates</h2>
+</section>
+
+{% if assignments %}
+    <section class="assignment-grid">
+        {% for item in assignments %}
+            <article class="card assignment-card">
+                <h2>{{ item.task_title }}</h2>
+                <p><strong>Template:</strong> {{ item.template_file.original_name }}</p>
+                <p>
+                    <strong>Status:</strong>
+                    <span class="status status-{{ item.status }}">{{ item.status|title }}</span>
+                </p>
+                <p><strong>Financial Year:</strong> {{ item.current_financial_year }}</p>
+
+                {% if item.latest_submission %}
+                    <p>
+                        <strong>Last Submission:</strong> {{ item.latest_submission.submitted_at|fmt_datetime }}
+                        (Version v{{ item.latest_submission.version }})
+                    </p>
+                {% else %}
+                    <p class="muted">No submission yet.</p>
+                {% endif %}
+
+                <div class="inline-actions">
+                    <a class="btn btn-outline btn-small" href="{{ url_for('faculty.download_template', assignment_id=item._id) }}">Download Template</a>
+                    {% if item.latest_submission %}
+                        <a class="btn btn-secondary btn-small" href="{{ url_for('faculty.download_submission', assignment_id=item._id) }}">Download Last Submit</a>
+                    {% endif %}
+                </div>
+
+                <form method="post" action="{{ url_for('faculty.submit_file', assignment_id=item._id) }}" enctype="multipart/form-data" class="form-grid mt-12">
+                    <label>
+                        Upload Filled File
+                        <input type="file" name="submission_file" accept=".doc,.docx,.xls,.xlsx" required>
+                    </label>
+                    <button class="btn btn-primary" type="submit">
+                        {% if item.latest_submission %}
+                            Submit Updated File
+                        {% else %}
+                            Submit to Admin
+                        {% endif %}
+                    </button>
+                </form>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="card">
+        <p class="muted">No traditional templates have been assigned to you yet.</p>
+    </section>
+{% endif %}
+
+<style>
+.mb-24 { margin-bottom: 24px; }
+.live-doc-card {
+    border-left: 4px solid var(--primary);
+}
+.live-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 8px;
+}
+.live-doc-card h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+</style>
+{% endblock %}

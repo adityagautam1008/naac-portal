@@ -1,0 +1,13 @@
+from flask import Blueprint, render_template
+
+public_bp = Blueprint("public", __name__)
+
+
+@public_bp.route("/")
+def home():
+    return render_template("public/index.html")
+
+
+@public_bp.route("/choose-panel")
+def choose_panel():
+    return render_template("public/choose_panel.html")

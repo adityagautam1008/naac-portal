@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ faculty.name }} – Faculty Profile{% endblock %}
+
+{% block content %}
+<a class="back-link" href="{{ url_for('admin.dashboard') }}">← Back to Dashboard</a>
+
+<section class="profile-header">
+    <div class="profile-avatar">{{ faculty.name[0] }}</div>
+    <div class="profile-info">
+        <h1>{{ faculty.name }}</h1>
+        <div class="profile-meta">
+            <span class="profile-badge">@{{ faculty.username }}</span>
+            {% if faculty.employee_code %}
+                <span class="profile-badge code-badge">{{ faculty.employee_code }}</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="profile-stats-row">
+        <div class="profile-stat">
+            <span class="profile-stat-value">{{ assignments|length }}</span>
+            <span class="profile-stat-label">Total Tasks</span>
+        </div>
+        <div class="profile-stat">
+            <span class="profile-stat-value">{{ submitted_count }}</span>
+            <span class="profile-stat-label">Submitted</span>
+        </div>
+        <div class="profile-stat">
+            <span class="profile-stat-value">{{ pending_count }}</span>
+            <span class="profile-stat-label">Pending</span>
+        </div>
+    </div>
+</section>
+
+<section class="profile-tasks-section">
+    <div class="card-head">
+        <h2>All Assigned Tasks</h2>
+        <span class="muted">Financial year: <strong>{{ financial_year }}</strong></span>
+    </div>
+
+    {% if assignments %}
+        <div class="task-cards-grid">
+            {% for item in assignments %}
+                <article class="task-card">
+                    <div class="task-card-top">
+                        <h3 class="task-card-title">{{ item.task_title }}</h3>
+                        <span class="status status-{{ item.status }}">{{ item.status|title }}</span>
+                    </div>
+
+                    <div class="task-card-detail">
+                        <span class="task-label">Template</span>
+                        <span class="task-value">{{ item.template_file.original_name }}</span>
+                    </div>
+
+                    {% if item.latest_submission %}
+                        <div class="task-card-detail">
+                            <span class="task-label">Last Submitted</span>
+                            <span class="task-value">{{ item.latest_submission.submitted_at|fmt_datetime }}</span>
+                        </div>
+                        <div class="task-card-detail">
+                            <span class="task-label">Version</span>
+                            <span class="task-value">v{{ item.latest_submission.version }}</span>
+                        </div>
+                    {% else %}
+                        <div class="task-card-detail">
+                            <span class="task-label">Status</span>
+                            <span class="task-value muted">Awaiting submission</span>
+                        </div>
+                    {% endif %}
+
+                    <div class="task-card-actions">
+                        <a class="btn btn-outline btn-small" href="{{ url_for('admin.download_template', assignment_id=item._id) }}">⬇ Template</a>
+                        {% if item.latest_submission %}
+                            <a class="btn btn-secondary btn-small" href="{{ url_for('admin.preview_submission', assignment_id=item._id) }}">👁 Preview</a>
+                            <a class="btn btn-primary btn-small" href="{{ url_for('admin.download_submission', assignment_id=item._id) }}">⬇ Download</a>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <p>No tasks have been assigned to <strong>{{ faculty.name }}</strong> yet.</p>
+            <a class="btn btn-primary" href="{{ url_for('admin.dashboard') }}">Assign a Task</a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

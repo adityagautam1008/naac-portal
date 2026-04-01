@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Shared Doc Management{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Shared Collaborative Documents</h1>
+    <p>Upload Excel files specifically for live collaboration. Once uploaded, admin and assigned faculty can edit directly in the browser.</p>
+</section>
+
+<section class="panel-layout">
+    <article class="card">
+        <div class="card-head">
+            <h2>Upload excel for Live editing</h2>
+        </div>
+        <form method="post" action="{{ url_for('admin.create_shared_doc') }}" enctype="multipart/form-data" class="form-grid">
+            <label>
+                Document Title
+                <input type="text" name="title" placeholder="e.g. Budget Planning Sheet" required>
+            </label>
+
+            <label>
+                Select Faculty for Collaboration
+                <div class="checkbox-list">
+                    {% for f in faculty_members %}
+                        <label class="check-item">
+                            <input type="checkbox" name="faculty_ids" value="{{ f._id }}">
+                            {{ f.name }} ({{ f.username }})
+                        </label>
+                    {% endfor %}
+                </div>
+            </label>
+
+            <label>
+                Upload template/starter (xlsx only)
+                <input type="file" name="excel_file" accept=".xlsx" required>
+                <small class="muted">Live collaboration only supports modern Excel (.xlsx). Old .xls is not supported.</small>
+            </label>
+
+            <button class="btn btn-primary" type="submit">Create Shared Doc</button>
+        </form>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Active Live Collaboration Documents</h2>
+    </div>
+
+    {% if docs %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Original File</th>
+                        <th>Last Edited</th>
+                        <th>By</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in docs %}
+                        <tr>
+                            <td><strong>{{ d.title }}</strong></td>
+                            <td>{{ d.original_filename }}</td>
+                            <td>{{ d.updated_at|fmt_datetime }}</td>
+                            <td>{{ d.last_edited_by_name or 'System' }}</td>
+                            <td class="action-cell">
+                                <a class="btn btn-primary btn-small" href="{{ url_for('admin.view_shared_doc', doc_id=d._id) }}">Edit Live</a>
+                                <a class="btn btn-secondary btn-small" href="{{ url_for('admin.export_shared_doc', doc_id=d._id) }}">Export Excel</a>
+                                <form action="{{ url_for('admin.delete_shared_doc_route', doc_id=d._id) }}" method="post" style="display:inline;" onsubmit="return confirm('Delete this document?');">
+                                    <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No shared documents yet. Upload one above!</p>
+    {% endif %}
+</section>
+
+<style>
+.checkbox-list {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+}
+.check-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 0;
+    font-weight: 400;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Financial-Year {{ financial_year }} Records{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Archived Records: {{ financial_year }}</h1>
+    <a class="btn btn-outline" href="{{ url_for('admin.history') }}">Back to History</a>
+</section>
+
+<section class="card">
+    {% if records %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Faculty</th>
+                        <th>Task</th>
+                        <th>Submitted At</th>
+                        <th>Archived At</th>
+                        <th>Version</th>
+                        <th>File</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in records %}
+                        <tr>
+                            <td>
+                                <strong>{{ record.faculty_name }}</strong><br>
+                                <small>{{ record.faculty_username }}</small>
+                            </td>
+                            <td>{{ record.task_title }}</td>
+                            <td>{{ record.submitted_at|fmt_datetime }}</td>
+                            <td>{{ record.archived_at|fmt_datetime }}</td>
+                            <td>v{{ record.version }}</td>
+                            <td>
+                                <a class="btn btn-primary btn-small" href="{{ url_for('admin.history_download', record_id=record._id) }}">Download</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No records found for this year.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block title %}Financial-Year History{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Financial-Year Archive History</h1>
+    <p>Open any year to view all archived faculty submissions.</p>
+</section>
+
+<section class="card">
+    {% if years %}
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Financial Year</th>
+                        <th>Archived Records</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for year in years %}
+                        <tr>
+                            <td><strong>{{ year.financial_year }}</strong></td>
+                            <td>{{ year.count }}</td>
+                            <td>
+                                <a class="btn btn-primary btn-small" href="{{ url_for('admin.history_year', financial_year=year.financial_year) }}">Open Year</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">No archived financial-year data found yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

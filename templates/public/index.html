@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NAAC Portal - Punjabi University, Patiala</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #003a63;
+            --gold: #fbc02d;
+            --white: #ffffff;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Manrope', sans-serif;
+            overflow: hidden;
+        }
+
+        .landing-container {
+            width: 100%;
+            height: 100vh;
+            background: url('/static/img/hero.png') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Overlay to darken slightly if needed */
+        .landing-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, rgba(0,0,0,0.1) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .topbar-immersive {
+            height: 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 50px;
+            background: rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            z-index: 10;
+        }
+
+        .brand-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .brand-text {
+            font-family: 'Merriweather', serif;
+            font-weight: 900;
+            font-size: 1.1rem;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+            text-transform: uppercase;
+        }
+
+        .brand-text span {
+            display: block;
+            font-size: 0.8rem;
+            font-family: 'Manrope', sans-serif;
+            font-weight: 600;
+            letter-spacing: 3px;
+            opacity: 0.8;
+            margin-top: -5px;
+        }
+
+        .nav-items {
+            display: flex;
+            gap: 30px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-items a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-items a:hover {
+            color: var(--gold);
+        }
+
+        .hero-main {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding-right: 15vw;
+            z-index: 5;
+            position: relative;
+        }
+
+        .glass-card {
+            background: rgba(0, 58, 99, 0.45); /* Deep Blue with opacity */
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 60px;
+            border-radius: 40px;
+            max-width: 550px;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.4);
+            animation: slideInRight 1s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .uni-branding {
+            color: #ffca28; /* Solid Gold */
+            font-weight: 800;
+            letter-spacing: 4px;
+            font-size: 1rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dept-branding {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 35px;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        h1 {
+            font-family: 'Merriweather', serif;
+            color: #ffffff;
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin: 0 0 25px 0;
+            font-weight: 900;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .thought {
+            color: #ffffff;
+            font-size: 1.2rem;
+            font-style: italic;
+            margin-bottom: 40px;
+            line-height: 1.7;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .btn-start {
+            background: var(--gold);
+            color: #000;
+            padding: 18px 40px;
+            border-radius: 50px;
+            font-weight: 800;
+            font-size: 1.1rem;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 10px 30px rgba(251, 192, 45, 0.3);
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(251, 192, 45, 0.5);
+            background: #fff;
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Animation for background float */
+        @keyframes subtleBg {
+            0% { background-position: center center; }
+            100% { background-position: 52% 48%; }
+        }
+
+        .landing-container {
+            animation: subtleBg 20s infinite alternate ease-in-out;
+        }
+
+        @media (max-width: 900px) {
+            .nav-items { display: none; }
+            .hero-main { padding-right: 0; justify-content: center; }
+            .glass-card { margin: 20px; padding: 40px; }
+            h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="landing-container">
+        <header class="topbar-immersive">
+            <div class="brand-section">
+                <div class="brand-text">
+                    PUNJABI UNIVERSITY, PATIALA
+                    <span>NAAC PORTAL</span>
+                </div>
+            </div>
+            
+            <div style="display:flex;gap:20px;align-items:center;">
+                <img src="https://ui-avatars.com/api/?name=Guest&background=fbc02d&color=000" style="width:32px;height:32px;border-radius:50%;" alt="User">
+            </div>
+        </header>
+
+        <main class="hero-main">
+            <div class="glass-card">
+                <div class="uni-branding">Punjabi University, Patiala</div>
+                <div class="dept-branding">Department of Computer Science</div>
+                
+                <h1>WELCOME TO NAAC PORTAL</h1>
+                
+                <p class="thought" id="dynamic-thought">
+                    "Empowering academic excellence through digital collaboration and transparent institutional growth."
+                </p>
+
+                <a href="{{ url_for('public.choose_panel') }}" class="btn-start">Let's Get Started</a>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const thoughts = [
+            "Empowering academic excellence through digital collaboration and transparent institutional growth.",
+            "Commitment to quality education and institutional integrity at Punjabi University.",
+            "Advancing institutional standards through digital innovation and meticulous documentation.",
+            "Fostering a culture of excellence and continuous improvement for academic success.",
+            "Shaping the future of education with technology-driven NAAC accreditation workflows."
+        ];
+
+        let currentIndex = 0;
+        const thoughtElement = document.getElementById('dynamic-thought');
+
+        function updateThought() {
+            thoughtElement.style.opacity = 0;
+            thoughtElement.style.transform = 'translateY(10px)';
+            
+            setTimeout(() => {
+                currentIndex = (currentIndex + 1) % thoughts.length;
+                thoughtElement.textContent = `"${thoughts[currentIndex]}"`;
+                thoughtElement.style.opacity = 1;
+                thoughtElement.style.transform = 'translateY(0)';
+            }, 600); // Wait for fade out
+        }
+
+        setInterval(updateThought, 4000);
+    </script>
+
+    <style>
+        #dynamic-thought {
+            transition: all 0.6s ease-in-out;
+        }
+    </style>
+</body>
+</html>

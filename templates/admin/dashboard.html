@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-header">
+    <h1>Admin Dashboard</h1>
+    <p>Current financial year: <strong>{{ stats.financial_year }}</strong></p>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Faculty Members</span>
+        <h3>{{ stats.faculty_count }}</h3>
+    </article>
+    <article class="stat-card">
+        <span>Total Assigned Tasks</span>
+        <h3>{{ stats.assignment_count }}</h3>
+    </article>
+    <article class="stat-card">
+        <span>Submitted Tasks</span>
+        <h3>{{ stats.submitted_count }}</h3>
+    </article>
+</section>
+
+<section class="panel-layout">
+    <article class="card">
+        <div class="card-head">
+            <h2>Assign Template to Faculty</h2>
+        </div>
+        <form method="post" action="{{ url_for('admin.assign_task') }}" enctype="multipart/form-data" class="form-grid">
+            <label>
+                Select Faculty
+                <select name="faculty_id" required>
+                    <option value="">Choose faculty member</option>
+                    {% for faculty in faculty_members %}
+                    <option value="{{ faculty._id }}">{{ faculty.name }} ({{ faculty.username }})</option>
+                    {% endfor %}
+                </select>
+            </label>
+
+            <label>
+                Task Title
+                <input type="text" name="task_title" placeholder="e.g. Annual Department Report Template" required>
+            </label>
+
+            <label>
+                Upload Word/Excel Template
+                <input type="file" name="template_file" accept=".doc,.docx,.xls,.xlsx" required>
+            </label>
+
+            <button class="btn btn-primary" type="submit">Assign Template</button>
+        </form>
+    </article>
+
+    <article class="card">
+        <div class="card-head">
+            <h2>Financial-Year Controls</h2>
+        </div>
+        <p>
+            Click archive to save all latest submissions in financial-year history and reset active tasks back to
+            template-only state.
+        </p>
+        <form method="post" action="{{ url_for('admin.archive_reset') }}"
+            onsubmit="return confirm('Archive all latest submissions and reset current assignment data?');">
+            <button class="btn btn-danger" type="submit">Archive + Reset Current Data</button>
+        </form>
+        <a class="btn btn-outline mt-12" href="{{ url_for('admin.history') }}">View Previous Financial-Year Data</a>
+    </article>
+</section>
+
+<section class="card">
+    <div class="card-head">
+        <h2>Faculty Members</h2>
+        <span class="muted">Click on a faculty to view all their tasks</span>
+    </div>
+
+    {% if faculty_members %}
+    <div class="faculty-cards-grid">
+        {% for faculty in faculty_members %}
+        <a class="faculty-profile-card" href="{{ url_for('admin.faculty_profile', faculty_id=faculty._id) }}">
+            <div class="fpc-avatar">{{ faculty.name[0] }}</div>
+            <div class="fpc-info">
+                <strong class="fpc-name">{{ faculty.name }}</strong>
+                <span class="fpc-username">@{{ faculty.username }}</span>
+                {% if faculty.employee_code %}
+                <span class="fpc-code">{{ faculty.employee_code }}</span>
+                {% endif %}
+            </div>
+            <div class="fpc-stats">
+                <div class="fpc-stat">
+                    <span class="fpc-stat-num">{{ faculty.task_count }}</span>
+                    <span class="fpc-stat-lbl">Tasks</span>
+                </div>
+                <div class="fpc-stat">
+                    <span class="fpc-stat-num">{{ faculty.submitted_count }}</span>
+                    <span class="fpc-stat-lbl">Done</span>
+                </div>
+                <div class="fpc-stat">
+                    <span class="fpc-stat-num">{{ faculty.pending_count }}</span>
+                    <span class="fpc-stat-lbl">Pending</span>
+                </div>
+            </div>
+            <span class="fpc-arrow">→</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No faculty members found. Run the seed script to add faculty.</p>
+    {% endif %}
+</section>
+{% endblock %}

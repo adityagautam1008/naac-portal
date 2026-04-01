@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Punjabi University Faculty Work Portal{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand-section">
+            <a class="brand-text" href="{{ url_for('public.home') }}" style="color:white; text-decoration:none;">
+                PUNJABI UNIVERSITY, PATIALA
+                <span style="display:block; font-size:0.7rem; font-family:'Manrope',sans-serif; opacity:0.8; letter-spacing:2px;">NAAC PORTAL</span>
+            </a>
+        </div>
+        
+        <nav class="topnav">
+            {% if g.user and g.user.role == 'admin' %}
+                <a href="{{ url_for('admin.dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('admin.shared_docs') }}">Shared Docs</a>
+                <a href="{{ url_for('admin.history') }}">Archive</a>
+            {% elif g.user and g.user.role == 'faculty' %}
+                <a href="{{ url_for('faculty.dashboard') }}">Dashboard</a>
+            {% else %}
+                <a href="{{ url_for('public.choose_panel') }}">Get Started</a>
+            {% endif %}
+        </nav>
+
+        <div class="session-area">
+            {% if g.user %}
+                <div style="display:flex; align-items:center; gap:15px;">
+                    <span style="font-size:0.9rem; opacity:0.8;">{{ g.user.name }}</span>
+                    <form method="post" action="{{ url_for('auth.logout') }}" style="margin:0;">
+                        <button type="submit" class="btn btn-outline btn-small" style="color:white; border-color:white;">Logout</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="page-shell">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack">
+                    {% for category, message in messages %}
+                        <div class="flash flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

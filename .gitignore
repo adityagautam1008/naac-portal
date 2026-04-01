@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.env
+.venv/
+venv/
+.pytest_cache/
+
+uploads/templates/*
+uploads/submissions/*
+uploads/archives/*
+!uploads/templates/.gitkeep
+!uploads/submissions/.gitkeep
+!uploads/archives/.gitkeep
+
+# OS specific
+.DS_Store
+Thumbs.db
+node_modules/
+dist/
+.idea/
+.vscode/

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Choose Access Panel{% endblock %}
+
+{% block content %}
+<section class="panel-choice">
+    <h1>Choose Your Portal</h1>
+
+    <div class="panel-grid">
+        <article class="panel-card">
+            <div class="panel-icon">🏛️</div>
+            <h2>Admin Panel</h2>
+            <a class="btn btn-primary" href="{{ url_for('auth.admin_login') }}">Login as Admin</a>
+        </article>
+
+        <article class="panel-card">
+            <div class="panel-icon">🎓</div>
+            <h2>Faculty Panel</h2>
+            <a class="btn btn-primary" href="{{ url_for('auth.faculty_login') }}">Login as Faculty</a>
+        </article>
+    </div>
+</section>
+{% endblock %}
