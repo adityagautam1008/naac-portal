@@ -204,3 +204,4 @@ python yearly_reset_job.py --force
 - Change all default passwords before real deployment.
 - For production, use Gunicorn/uWSGI + Nginx and secure secret keys.
 
+# naac-portal
